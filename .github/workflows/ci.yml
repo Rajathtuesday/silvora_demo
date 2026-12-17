@@ -13,9 +13,9 @@ jobs:
       DJANGO_DEBUG: "True"
       DJANGO_SECRET_KEY: "ci-only-secret-not-used-in-prod"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13.14"
           cache: "pip"

@@ -14,6 +14,7 @@ project history. For anything earlier, `git log` is the source of truth.
 - **Python 3.12.4 to 3.13.14 on Render, in CI and in `.python-version`**, the version the suite passes on. Several of the new packages need 3.11 or newer, and the two cron jobs had no `PYTHON_VERSION` at all, so they built on Render's default; now every service in `render.yaml` sets it.
 
 ### Fixed
+- **The GitHub check uses actions/checkout v7 and actions/setup-python v7** (were v4 and v5). The old ones run on Node 20, which GitHub is retiring: every run carried a warning and was being forced onto Node 24. None of the inputs v6 or v7 removed are used here.
 - **`manage.py test` always stores uploads on local disk, even when `.env` holds the R2 keys.** The storage gateway picks R2 whenever `R2_ACCOUNT_ID` is set, so a local test run with real keys would have written its test uploads into the live bucket. The local `.env` had those keys empty, so nothing went there. Test: `silvora_backend/tests_test_storage.py` (fails on the old settings).
 
 ### Added
