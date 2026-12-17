@@ -97,7 +97,7 @@ JWT via `djangorestframework-simplejwt` (60-minute access tokens, 7-day refresh,
 
 ## Requirements
 
-Python 3.13 (Render builds 3.13.14, set as `PYTHON_VERSION` on every service in `render.yaml`; the pinned packages need 3.11 or newer), Django 5.2 LTS (5.2.20). PostgreSQL (Neon) in production (`DATABASE_URL`); SQLite is the local default if that's unset, which is fine for development.
+Python 3.13 (Render and CI build 3.13.18, the newest 3.13 security release, set as `PYTHON_VERSION` on every service in `render.yaml`; 3.13 gets security fixes until October 2029, and those releases come as source only, so a Windows laptop stops at 3.13.17, the last with an installer; the pinned packages need 3.11 or newer), Django 5.2 LTS (5.2.20). PostgreSQL (Neon) in production (`DATABASE_URL`); SQLite is the local default if that's unset, which is fine for development.
 
 ## Running locally
 
