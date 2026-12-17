@@ -97,7 +97,7 @@ JWT via `djangorestframework-simplejwt` (60-minute access tokens, 7-day refresh,
 
 ## Requirements
 
-Python 3.12, Django 5.2 LTS. PostgreSQL (Neon) in production (`DATABASE_URL`); SQLite is the local default if that's unset, which is fine for development.
+Python 3.13 (Render builds 3.13.14, set as `PYTHON_VERSION` on every service in `render.yaml`; the pinned packages need 3.11 or newer), Django 5.2 LTS (5.2.20). PostgreSQL (Neon) in production (`DATABASE_URL`); SQLite is the local default if that's unset, which is fine for development.
 
 ## Running locally
 
@@ -138,7 +138,7 @@ Create a `.env` file in this directory to set these locally. `settings.py` loads
 python manage.py test
 ```
 
-188 tests (8 Oct 2026): users 53, files 74, billing 51, public site 10. `python manage.py test --parallel 6` runs them in about two minutes. CI (`.github/workflows/ci.yml`) runs `python manage.py check` and the full suite on every push to `main` and every pull request.
+188 tests (8 Oct 2026): users 53, files 74, billing 51, public site 10. `python manage.py test --parallel 6` runs them in about two minutes. A test run always stores on local disk, even when `.env` has the R2 keys (`TESTING` in `settings.py`), so it never writes into the live bucket. 208 tests on 17 Dec 2026. Before deploying a boto3 upgrade, run `python manage.py storage_smoke_test` with a TEST bucket's `R2_*` variables: it runs every storage call against real R2 and cleans up after itself, and it refuses a bucket with no "test" in its name. CI (`.github/workflows/ci.yml`) runs `python manage.py check` and the full suite on every push to `main` and every pull request.
 
 ## Scheduled jobs
 
@@ -150,6 +150,8 @@ Two daily cron jobs are wired up in `render.yaml`, both idempotent by design:
 A third command, `cleanup_abandoned_uploads` (purges orphaned R2 chunks from uploads that were started but never committed), exists and works, but **isn't scheduled anywhere**. It's currently a manual-only command. Worth adding to `render.yaml` if abandoned uploads turn out to accumulate in practice.
 
 All three can be run manually with `python manage.py <command_name>`.
+
+Render cron jobs are not on the free plan (Render bills them per minute, at least $1 a month each), whatever `plan:` says in `render.yaml`. Check in the Render dashboard that both jobs exist and that their last runs succeeded: if they don't run, Trash is never emptied and cancelled accounts are never moved to Free.
 
 ## Deployment
 

@@ -18,8 +18,8 @@ services:
         value: "False"
       - key: DJANGO_SECURE
         value: "True"              # turns on HTTPS redirect, HSTS, secure cookies
-      - key: PYTHON_VERSION
-        value: "3.12.4"
+      - key: PYTHON_VERSION      # the version the tests run on; the
+        value: "3.13.14"          # packages need 3.11 or newer
       - key: DATABASE_URL
         sync: false                # paste a Postgres URL (Render free Postgres)
       - key: R2_ACCOUNT_ID
@@ -48,6 +48,8 @@ services:
           name: silvora-backend
           envVarKey: DJANGO_SECRET_KEY
         key: DJANGO_SECRET_KEY
+      - key: PYTHON_VERSION      # same as the web service: without it a cron
+        value: "3.13.14"          # job builds on Render's default version
       - key: DJANGO_DEBUG
         value: "False"
       - key: DATABASE_URL
@@ -86,6 +88,8 @@ services:
           name: silvora-backend
           envVarKey: DJANGO_SECRET_KEY
         key: DJANGO_SECRET_KEY
+      - key: PYTHON_VERSION      # same as the web service: without it a cron
+        value: "3.13.14"          # job builds on Render's default version
       - key: DJANGO_DEBUG
         value: "False"
       - key: DATABASE_URL

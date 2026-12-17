@@ -6,6 +6,21 @@ project history. For anything earlier, `git log` is the source of truth.
 
 ---
 
+## 2026-12-17
+
+### Security
+- **Django 5.2.9 to 5.2.20, the newest release of the 5.2 long-term line** (security fixes until April 2028, longer than 6.0 or 6.1). 5.2.20 is the 2 Dec 2026 security release: SQL injection through `range` and `in` lookups, XSS in `truncatechars_html`, cache poisoning through dot segments in paths, two admin changelist leaks and a GIS overflow. No code here builds lookup names from outside text, uses `truncatechars_html`, page caching or GIS, so no path to them was found, but the fixes are owed.
+- **Every other package to its newest release:** cryptography 51.0.1, gunicorn 27.0.1, django-axes 9.1.0, Django REST framework 3.18.3, boto3 1.45.2, pillow 13.0.0, PyJWT 2.15.1 and the rest of `requirements.txt`. None of them adds a database migration, so the deploy changes no tables.
+- **Python 3.12.4 to 3.13.14 on Render, in CI and in `.python-version`**, the version the suite passes on. Several of the new packages need 3.11 or newer, and the two cron jobs had no `PYTHON_VERSION` at all, so they built on Render's default; now every service in `render.yaml` sets it.
+
+### Fixed
+- **`manage.py test` always stores uploads on local disk, even when `.env` holds the R2 keys.** The storage gateway picks R2 whenever `R2_ACCOUNT_ID` is set, so a local test run with real keys would have written its test uploads into the live bucket. The local `.env` had those keys empty, so nothing went there. Test: `silvora_backend/tests_test_storage.py` (fails on the old settings).
+
+### Added
+- **`manage.py storage_smoke_test`: the R2 adapter checked end to end against a real test bucket.** No test covered the adapter against R2 itself, and a boto3 upgrade is exactly what can break it. The command runs every call the uploads and downloads make (put 3 chunks and a manifest, read them back byte for byte, head a key that is and one that isn't, list, sizes, total, delete), all under `smoke/<random>/`, and deletes it all at the end, pass or fail. It refuses any bucket whose name has no "test" in it, before making a single call, so it can't touch the live bucket. `--local` runs the same checks on local disk. Tests: `files/tests/test_storage_smoke.py`.
+
+---
+
 ## 2026-10-10
 
 ### Fixed

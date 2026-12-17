@@ -1,5 +1,6 @@
 import os
 import secrets
+import sys
 from datetime import timedelta
 from pathlib import Path
 import dj_database_url
@@ -321,10 +322,16 @@ LOGGING = {
     },
 }
 
-R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID")
-R2_BUCKET_NAME = os.environ.get("R2_BUCKET_NAME")
-R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID")
-R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY")
+# `manage.py test` always stores on local disk, even when .env holds the R2
+# keys: the gateway picks R2 whenever R2_ACCOUNT_ID is set, so a test run
+# would write its uploads into the live bucket. Test:
+# silvora_backend/tests_test_storage.py.
+TESTING = sys.argv[1:2] == ["test"]
+_r2_env = (lambda key: None) if TESTING else os.environ.get
+R2_ACCOUNT_ID = _r2_env("R2_ACCOUNT_ID")
+R2_BUCKET_NAME = _r2_env("R2_BUCKET_NAME")
+R2_ACCESS_KEY_ID = _r2_env("R2_ACCESS_KEY_ID")
+R2_SECRET_ACCESS_KEY = _r2_env("R2_SECRET_ACCESS_KEY")
 R2_ENDPOINT = f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com" if R2_ACCOUNT_ID else None
 R2_PUBLIC_BASE = f"{R2_ENDPOINT}/{R2_BUCKET_NAME}" if R2_ENDPOINT else None
 
